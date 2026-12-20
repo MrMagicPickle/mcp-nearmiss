@@ -1,0 +1,5 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "mcp-nearmiss",
+  "description": "Test MCP servers for silent wrong answers: near-miss inputs AI agents send (wrong case, short names, misspelled options, out-of-range values) that a server accepts without error. CLI, AI tool mode (scan_mcp_server) and Agent Skill."
+}
