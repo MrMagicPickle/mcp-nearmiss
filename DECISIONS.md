@@ -2,6 +2,16 @@
 
 A log of product and technical choices, and what was deliberately cut. Newest first.
 
+## 2026-12-20: a skill-only plugin for Anthropic's directory
+
+**What happened:** Anthropic's [plugin directory](https://claude.com/docs/plugins/submit) refused the full plugin. For organizations that aren't Verified, it accepts only content (skills, Markdown, images) and remote MCP servers by URL. It refuses local MCP servers, `package.json` and lockfiles, and code files, and it advises submitting a subfolder.
+
+**Decisions:**
+
+1. **`claude-directory/` is a skill-only plugin**: `.claude-plugin/plugin.json` with no `mcpServers`, the same `SKILL.md`, the icon, a README that says what it runs and sends, and the LICENSE. Submit that folder as the plugin path. Tests keep its skill, icon and license byte-identical to the main plugin, and its version in step.
+2. **The full plugin (skill + local `scan_mcp_server` tool) stays** on our own marketplace (repo root) and npm.
+3. **Docs use `YOUR_TOKEN`, not `$TOKEN`.** The portal flags examples that read credentials from the user's machine.
+
 ## 2026-12-20: 0.2.1, Agent Plugins manifest
 
 **Why:** the [awesome-copilot](https://github.com/github/awesome-copilot) intake ([#7372](https://github.com/github/awesome-copilot/issues/7372)) passed the Agent Skills lint but failed because [Agent Plugins v1.0.0](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) expects `plugin.json` at the plugin root. Claude Code reads `.claude-plugin/plugin.json`.

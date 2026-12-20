@@ -33,7 +33,7 @@ Options:
 
 Examples:
   npx mcp-nearmiss -- npx -y @modelcontextprotocol/server-everything
-  npx mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer $TOKEN"
+  npx mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer YOUR_TOKEN"
 `;
 
 async function main(): Promise<number> {

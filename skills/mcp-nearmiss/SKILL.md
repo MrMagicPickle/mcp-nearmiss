@@ -29,7 +29,7 @@ npx -y mcp-nearmiss -- uv run server.py
 Remote server (Streamable HTTP):
 
 ```bash
-npx -y mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer $TOKEN"
+npx -y mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
 If tools need real IDs to return data (a repo, a ticket, a user), write a fixtures file with one valid call per tool and pass `--fixtures fixtures.json`:

@@ -29,7 +29,7 @@ AI agents often call tools with *almost* right arguments: `"Open"` instead of `"
 npx mcp-nearmiss -- npx -y @modelcontextprotocol/server-everything
 
 # A remote server (Streamable HTTP)
-npx mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer $TOKEN"
+npx mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer YOUR_TOKEN"
 
 # Full-confidence check: give one real, valid input per tool
 npx mcp-nearmiss --url https://mcp.context7.com/mcp --fixtures examples/fixtures/context7.json

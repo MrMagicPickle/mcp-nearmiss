@@ -1,0 +1,10 @@
+{
+  "name": "mcp-nearmiss",
+  "version": "0.2.2",
+  "description": "Skill: check MCP servers you build for silent wrong answers, i.e. near-miss inputs AI agents send (wrong case, short names, misspelled options) that a server accepts without error, and fix them.",
+  "author": { "name": "MrMagicPickle", "url": "https://github.com/MrMagicPickle" },
+  "homepage": "https://github.com/MrMagicPickle/mcp-nearmiss",
+  "repository": "https://github.com/MrMagicPickle/mcp-nearmiss",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-server", "testing", "validation", "ai-agents"]
+}

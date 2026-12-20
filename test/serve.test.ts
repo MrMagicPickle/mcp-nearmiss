@@ -54,6 +54,21 @@ describe('AI tool mode (serve)', () => {
   });
 });
 
+describe('Anthropic directory plugin (claude-directory/)', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
+  it('ships the same skill, icon and license as the main plugin', () => {
+    expect(read('claude-directory/skills/mcp-nearmiss/SKILL.md').equals(read('skills/mcp-nearmiss/SKILL.md'))).toBe(true);
+    expect(read('claude-directory/.claude-plugin/icon.png').equals(read('.claude-plugin/icon.png'))).toBe(true);
+    expect(read('claude-directory/LICENSE').equals(read('LICENSE'))).toBe(true);
+  });
+  it('contains no MCP server and matches the package version', () => {
+    const plugin = JSON.parse(read('claude-directory/.claude-plugin/plugin.json').toString('utf8'));
+    const pkg = JSON.parse(read('package.json').toString('utf8'));
+    expect(plugin.mcpServers).toBeUndefined();
+    expect(plugin.version).toBe(pkg.version);
+  });
+});
+
 describe('version', () => {
   it('matches package.json and both plugin manifests', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
