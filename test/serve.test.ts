@@ -63,4 +63,9 @@ describe('version', () => {
     expect(plugin.version).toBe(pkg.version);
     expect(agentPlugin.version).toBe(pkg.version);
   });
+  it('pins the plugin launcher to this exact version (Anthropic directory rule)', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    const plugin = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
+    expect(plugin.mcpServers.nearmiss.args).toContain(`mcp-nearmiss@${pkg.version}`);
+  });
 });

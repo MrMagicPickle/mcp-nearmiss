@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mcp-nearmiss",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Test MCP servers for silent wrong answers: near-miss inputs AI agents send (wrong case, short names, misspelled options, out-of-range values) that a server accepts without error. Includes an Agent Skill for checking and fixing.",
   "author": { "name": "MrMagicPickle", "url": "https://github.com/MrMagicPickle" },
   "homepage": "https://github.com/MrMagicPickle/mcp-nearmiss",

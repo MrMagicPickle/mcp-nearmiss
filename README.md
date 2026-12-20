@@ -91,6 +91,12 @@ Then ask: *"scan https://my-server.example.com/mcp for silent wrong answers."*
 
 Remote URLs can always be scanned. Scanning a **local** server means starting a program, so it is off unless you add `--allow-local` (`... mcp-nearmiss serve --allow-local`). Enable it only if you're comfortable with your AI starting the server command it names. Write tools are never called in AI tool mode.
 
+### What the plugin runs, sends and fetches
+
+- **Runs:** `npx -y mcp-nearmiss@<exact version> serve` on your computer, started by your AI app. npm downloads that exact published version of this package the first time. The skill may also suggest running `npx -y mcp-nearmiss ...` in your terminal.
+- **Sends:** MCP requests only to the server you or your AI ask it to scan (a URL you give, or a local server command if you enabled `--allow-local`). It calls only that server's read-only tools, with deliberately near-miss arguments. Any headers you pass (e.g. an auth token) go only to that server.
+- **Does not:** call any AI model, send telemetry or analytics, contact any other service, store data, or write files. Results are returned to your AI app and nowhere else.
+
 ## What it checks
 
 | Check | Sends | Flags when | Severity |

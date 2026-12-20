@@ -1,6 +1,6 @@
 {
   "name": "mcp-nearmiss",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Test your MCP server for silent wrong answers: finds near-miss inputs AI agents send (wrong case, short names, misspelled options) that your server accepts without error. One npx command, no AI calls.",
   "type": "module",
   "bin": {
