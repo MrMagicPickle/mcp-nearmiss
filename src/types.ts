@@ -49,6 +49,8 @@ export type CheckId =
   | 'case-variant'
   | 'format-variant'
   | 'inconsistent-names'
+  | 'error-not-visible'
+  | 'error-not-flagged'
   | 'out-of-range'
   | 'wrong-type'
   | 'unreadable-error'

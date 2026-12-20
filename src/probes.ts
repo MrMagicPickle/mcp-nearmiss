@@ -18,6 +18,12 @@ const UNREADABLE = [
 /** Failures that happen before any input is looked at; comparing against them proves nothing. */
 const GATE_FAILURE = /unauthori[sz]ed|forbidden|\b40[13]\b|rate.?limit|too many requests|api[ _-]?key|access token|authenticat|permission denied|credentials|not logged in|ECONNREFUSED|ETIMEDOUT|ENOTFOUND/i;
 
+/**
+ * A JSON-RPC error *response* from the server for a tools/call (invalid params or internal error),
+ * as opposed to a transport failure. Per SEP-1303, clients don't forward these to the model.
+ */
+const PROTOCOL_ERROR_RESPONSE = /MCP error -3260[23]\b/;
+
 /** Parameter names that usually act as filters with a fixed set of valid values. */
 const FILTER_NAME = /^(state|status|type|kind|sort|order|direction|category|level|severity|priority|visibility|role|scope|mode|stage|phase|environment|env)$|(_state|_status|_type|State|Status|Type)$/;
 /** Parameters that carry free text or opaque tokens, where case/short-form variants mean nothing. */
@@ -158,9 +164,17 @@ export async function probeTool(tool: ToolInfo, call: CallFn, fixture?: Record<s
   let probes = 0;
   let unreadableReported = false;
 
+  let hiddenError: { args: Record<string, unknown>; text: string } | undefined;
+  let unflaggedError: { args: Record<string, unknown>; text: string } | undefined;
+
   const run = async (args: Record<string, unknown>): Promise<CallOutcome> => {
     probes++;
     const out = await call(tool.name, args);
+    // Error delivery: is the failure something the model can actually read and act on?
+    if (!GATE_FAILURE.test(out.text)) {
+      if (!hiddenError && out.kind === 'protocol-error' && PROTOCOL_ERROR_RESPONSE.test(out.text)) hiddenError = { args, text: out.text };
+      if (!unflaggedError && out.kind === 'soft-error') unflaggedError = { args, text: out.text };
+    }
     if (!unreadableReported && rejected(out) && UNREADABLE.some((r) => r.test(out.text))) {
       unreadableReported = true;
       findings.push({
@@ -375,6 +389,35 @@ export async function probeTool(tool: ToolInfo, call: CallFn, fixture?: Record<s
         });
       }
     }
+  }
+
+  if (hiddenError) {
+    findings.push({
+      tool: tool.name,
+      check: 'error-not-visible',
+      severity: 'medium',
+      title: 'Invalid input is rejected with a protocol error the AI never sees',
+      detail:
+        'The server answered bad input with a JSON-RPC protocol error instead of a tool result with `isError: true`. ' +
+        'Under the MCP spec (SEP-1303), clients catch protocol errors and don\'t forward them to the model, so the agent can\'t read why its call failed or correct it.',
+      fix: 'Return validation failures as a tool result with `isError: true` and a message naming the parameter and the accepted values. Current MCP SDKs do this for schema validation; check custom validation and thrown errors.',
+      repro: hiddenError.args,
+      response: clip(hiddenError.text),
+    });
+  }
+  if (unflaggedError) {
+    findings.push({
+      tool: tool.name,
+      check: 'error-not-flagged',
+      severity: 'low',
+      title: 'Errors come back as normal results (`isError` not set)',
+      detail:
+        'The reply plainly reports an error, but `isError` is not set, so MCP clients and agent frameworks treat it as a successful answer. ' +
+        'A model may still read the text, but anything that relies on `isError` (retries, error handling, logging) will not.',
+      fix: 'Set `isError: true` on results that report a failure.',
+      repro: unflaggedError.args,
+      response: clip(unflaggedError.text),
+    });
   }
 
   return { findings, probes, mode, baselineResponse: clip(base.text) };

@@ -72,6 +72,15 @@ describe('buggy demo server', () => {
   it('flags raw decoder errors', () => {
     expect(has(report, 'list_commits', 'unreadable-error')).toBe(true);
   });
+  it('flags bad input rejected as a protocol error the model never sees (SEP-1303)', () => {
+    const f = report.findings.find((x) => x.check === 'error-not-visible');
+    expect(f?.tool).toBe('get_user');
+    expect(f?.response).toMatch(/MCP error -32602/);
+  });
+  it('flags errors returned without isError', () => {
+    const f = report.findings.find((x) => x.check === 'error-not-flagged');
+    expect(f?.tool).toBe('get_user');
+  });
   it('does not call tools that may write', () => {
     const t = report.tools.find((x) => x.tool === 'update_issue');
     expect(t?.tested).toBe(false);
@@ -93,6 +102,6 @@ describe('strict demo server', () => {
     expect(report.grade).toBe('A');
   });
   it('still probed every read-only tool', () => {
-    expect(report.tools.filter((t) => t.tested).map((t) => t.tool).sort()).toEqual(['get_ticket', 'list_commits', 'list_tickets', 'search_issues']);
+    expect(report.tools.filter((t) => t.tested).map((t) => t.tool).sort()).toEqual(['get_ticket', 'get_user', 'list_commits', 'list_tickets', 'search_issues']);
   });
 });

@@ -3,12 +3,14 @@
  *  - search_issues: exact-match filters with undocumented values (kubeflow/docs-agent#379)
  *  - list_tickets: enum not validated, so wrong case silently returns nothing
  *  - list_commits: unknown params dropped, bounds not enforced, raw decoder errors (github/github-mcp-server#3759, #3762)
+ *  - get_user: bad input rejected as a JSON-RPC protocol error the model never sees (SEP-1303),
+ *    and "Error: ..." replies without isError
  *
  * Run with --strict for a well-behaved version of the same server.
  */
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError } from '@modelcontextprotocol/sdk/types.js';
 
 const STRICT = process.argv.includes('--strict');
 
@@ -95,6 +97,20 @@ const TOOLS: { name: string; description: string; inputSchema: Schema; annotatio
     description: 'Get the account behind the API key.',
     annotations: { readOnlyHint: true },
     inputSchema: { type: 'object', properties: { verbose: { type: 'boolean' } } },
+  },
+  {
+    name: 'get_user',
+    description: 'Get a user by ID.',
+    annotations: { readOnlyHint: true },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'User ID, e.g. "u-1"' },
+        include: { type: 'string', enum: ['profile', 'activity'] },
+      },
+      required: ['id'],
+      ...(STRICT ? { additionalProperties: false } : {}),
+    },
   },
   {
     name: 'update_issue',
@@ -185,6 +201,17 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     case 'get_account':
       // Fails before looking at any input, in both modes: must not produce findings.
       return text('Unauthorized: missing API key.', true);
+    case 'get_user': {
+      if (!STRICT && args.include !== undefined && args.include !== 'profile' && args.include !== 'activity') {
+        // Buggy: a protocol error, which clients don't forward to the model.
+        throw new McpError(ErrorCode.InvalidParams, `Invalid include: ${String(args.include)}`);
+      }
+      if (args.id !== 'u-1') {
+        // Buggy: reads like an error but isn't flagged as one.
+        return STRICT ? text(`No user with id "${args.id}".`, true) : text(`Error: no user with id "${args.id}"`);
+      }
+      return text('u-1: Ada (admin)');
+    }
     case 'update_issue':
       return text(`Updated issue #${args.issue_number}.`);
   }

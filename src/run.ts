@@ -47,21 +47,34 @@ export async function runChecks(server: string, tools: ToolInfo[], call: CallFn,
 }
 
 /**
- * Unknown-param findings on several tools almost always share one root cause
- * (e.g. the SDK's default schema handling), so report and score them once.
+ * Some findings on several tools almost always share one root cause (the SDK's default schema
+ * handling, the server's error handling), so report and score them once, listing the tools.
  */
+const SERVER_WIDE: Partial<Record<Finding['check'], (n: number, example: Finding, tools: string[]) => Pick<Finding, 'title' | 'detail'>>> = {
+  'unknown-param': (n, ex, tools) => ({
+    title: `Misspelled options are silently dropped, changing the answer (${n} tools)`,
+    detail: `In each of these tools, a real option changes the answer, but a near-miss spelling of it is dropped without an error: ${tools.join(', ')}. Example: ${ex.title}. This usually has one cause, so one fix covers all of them.`,
+  }),
+  'error-not-visible': (n, ex, tools) => ({
+    title: `Invalid input is rejected with protocol errors the AI never sees (${n} tools)`,
+    detail: `${ex.detail} Affected tools: ${tools.join(', ')}.`,
+  }),
+  'error-not-flagged': (n, ex, tools) => ({
+    title: `Errors come back as normal results, \`isError\` not set (${n} tools)`,
+    detail: `${ex.detail} Affected tools: ${tools.join(', ')}.`,
+  }),
+};
+
 function groupServerWide(findings: Finding[]): Finding[] {
-  const unknown = findings.filter((f) => f.check === 'unknown-param');
-  if (unknown.length < 2) return findings;
-  const example = unknown[0];
-  const tools = unknown.map((f) => f.tool);
-  const merged: Finding = {
-    ...example,
-    title: `Misspelled options are silently dropped, changing the answer (${tools.length} tools)`,
-    detail: `In each of these tools, a real option changes the answer, but a near-miss spelling of it is dropped without an error: ${tools.join(', ')}. Example: ${example.title}. This usually has one cause, so one fix covers all of them.`,
-    affectedTools: tools,
-  };
-  return [merged, ...findings.filter((f) => f.check !== 'unknown-param')];
+  let out = findings;
+  for (const [check, describe] of Object.entries(SERVER_WIDE)) {
+    const same = out.filter((f) => f.check === check);
+    if (same.length < 2 || !describe) continue;
+    const tools = same.map((f) => f.tool);
+    const merged: Finding = { ...same[0], ...describe(same.length, same[0], tools), affectedTools: tools };
+    out = [merged, ...out.filter((f) => f.check !== check)];
+  }
+  return out;
 }
 
 function grade(score: number): RunReport['grade'] {
