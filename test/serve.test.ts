@@ -55,10 +55,12 @@ describe('AI tool mode (serve)', () => {
 });
 
 describe('version', () => {
-  it('matches package.json and the plugin manifest', () => {
+  it('matches package.json and both plugin manifests', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     const plugin = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
+    const agentPlugin = JSON.parse(readFileSync(new URL('../plugin.json', import.meta.url), 'utf8'));
     expect(VERSION).toBe(pkg.version);
     expect(plugin.version).toBe(pkg.version);
+    expect(agentPlugin.version).toBe(pkg.version);
   });
 });

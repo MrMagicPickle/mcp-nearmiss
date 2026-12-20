@@ -2,6 +2,12 @@
 
 A log of product and technical choices, and what was deliberately cut. Newest first.
 
+## 2026-12-20: 0.2.1, Agent Plugins manifest
+
+**Why:** the [awesome-copilot](https://github.com/github/awesome-copilot) intake ([#7372](https://github.com/github/awesome-copilot/issues/7372)) passed the Agent Skills lint but failed because [Agent Plugins v1.0.0](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) expects `plugin.json` at the plugin root. Claude Code reads `.claude-plugin/plugin.json`.
+
+**Decision:** keep both. Add a root `plugin.json` (Agent Plugins schema, strict fields; skills are found in `skills/`) next to `.claude-plugin/plugin.json` (Claude Code, which also declares the MCP tool). A test keeps all versions in sync. Claude Code's validator still passes with both present.
+
 ## 2026-12-20: 0.2.0, AI tool mode and Agent Skill
 
 **Why:** AI assistants rarely discover new packages on their own (see `../07-ai-discoverability-plan.md`). The direct route is into the AI's workflow: a skill tells it *when* and *how* to check, and a tool lets it *do* the check.
