@@ -1,0 +1,114 @@
+# mcp-nearmiss
+
+**Find where your MCP server silently accepts the near-miss inputs AI agents send, and turns them into confident wrong answers.**
+
+AI agents often call tools with *almost* right arguments: `"Open"` instead of `"open"`, `per_page` instead of `perPage`, `page: 0`. A good server answers with a clear error, and the agent retries. A server that silently accepts the input answers "OK" or "no results", and the agent tells the user something false.
+
+This happens in real, widely used servers:
+
+| Server | What happens | Report |
+| --- | --- | --- |
+| Kubeflow docs agent | `state="Open"` or `repo="pipelines"` returns "No issues found", when there are issues | [kubeflow/docs-agent#379](https://github.com/kubeflow/docs-agent/issues/379) |
+| GitHub MCP server | Misspelled fields (e.g., `labelz`) return success and change nothing | [github/github-mcp-server#3759](https://github.com/github/github-mcp-server/issues/3759) |
+| GitHub MCP server | Advertised `page`/`perPage` bounds aren't enforced; raw Go decoder errors leak out | [github/github-mcp-server#3762](https://github.com/github/github-mcp-server/issues/3762) |
+
+`mcp-nearmiss` sends those near-misses on purpose and tells you which ones your server swallows.
+
+**Better models don't make this go away.** Strict tool use guarantees an agent's input matches your *schema*. If your schema says `state: string` but your server only understands `"open"`, then `"Open"` and `"all"` are schema-valid, and they still get wrong answers. mcp-nearmiss finds the gaps between what your schema allows and what your server actually understands. It only reports cases where the agent's answer becomes silently wrong, not style preferences.
+
+## Quick start
+
+```bash
+# A local server (stdio): put the server command after --
+npx mcp-nearmiss -- npx -y @modelcontextprotocol/server-everything
+
+# A remote server (Streamable HTTP)
+npx mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer $TOKEN"
+
+# Full-confidence check: give one real, valid input per tool
+npx mcp-nearmiss --url https://mcp.context7.com/mcp --fixtures examples/fixtures/context7.json
+```
+
+Example output, from the bundled demo server:
+
+```
+[HIGH] list_tickets: `status="Open"` silently returns a different answer than `"open"`
+       Both calls "succeeded", but the results differ. An agent that capitalizes differently
+       gets a wrong answer (often "nothing found") with no error to warn it.
+       Repro: {"status":"Open"}
+       Server said: No tickets found.
+       Fix: Either normalize case before matching, or reject values that are not exactly in the enum.
+
+[MED ] list_commits: `perPage` bounds are advertised but not enforced
+       The schema limits `perPage` to >= 1 and <= 100, but 0 and 101 were accepted.
+```
+
+## What it checks
+
+| Check | Sends | Flags when | Severity |
+| --- | --- | --- | --- |
+| `format-variant` | Near-miss forms of a working free-text value: `"Acme/pipelines"`, `"pipelines"` for `"acme/pipelines"` | They "succeed" with an empty answer. These values fit the schema, so even strict-mode agents can send them. | high |
+| `case-variant` | `"Open"` for an enum value `"open"` | The call "succeeds" but returns a different answer | high |
+| `inconsistent-names` | Nothing (reads all schemas) | The same parameter is spelled differently across tools (`perPage` vs `per_page`) | medium |
+| `invalid-enum` | A value outside the declared `enum` | It is accepted | high |
+| `unknown-param` | A misspelled real option (`pages` for `page`) | The real option changes the answer but the misspelling is silently dropped. Extra keys alone are *not* reported, since ignoring them is a legitimate design. | high |
+| `out-of-range` | `minimum - 1`, `maximum + 1` | It comes back as an empty answer instead of an error (silent clamping is fine) | medium |
+| `wrong-type` | `"not-a-number"` for a number | It comes back as an empty answer instead of an error | medium |
+| `undocumented-filter` | Nothing (reads the schema) | A filter-like string (`state`, `status`, `type`...) has no allowed values | medium |
+| `unreadable-error` | Any of the above | The error is a stack trace or raw decoder dump, not a usable message | low |
+
+Every probe is compared against a valid baseline call, and "different answer" checks run the reference twice to rule out non-determinism. No LLM is involved, so results are repeatable and free to run.
+
+If the valid call itself fails with an ordinary error (e.g. "file not found" for a made-up path), near-misses are still sent. A near-miss that fails with the *identical* error was never validated, because a strict server complains about bad input first. These findings are marked **Inferred** and downgraded one level. Auth, rate-limit and network failures are never used this way. For full-confidence checks, pass real arguments with `--fixtures`.
+
+## Safety
+
+By default only **read-only** tools are called: tools annotated `readOnlyHint: true`, or whose names look read-only (`get_`, `list_`, `search_`...) and that aren't marked destructive. Tools that may write are skipped and listed. Use `--allow-writes` **only on servers you own**, ideally against test data.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| `--url <url>` / `--header "K: V"` | Remote server and its HTTP headers |
+| `--env KEY=VALUE` | Environment variable for a local server (repeatable) |
+| `--fixtures <file>` | Known-good arguments per tool: `{ "list_commits": { "owner": "acme", "repo": "api" } }`. Needed when a tool requires real IDs. |
+| `--tool <name>` | Only check this tool (repeatable) |
+| `--allow-writes` | Also call tools that may write |
+| `--format text\|md\|json` | `md` gives an issue-ready report with reproductions |
+| `--no-fail` | Exit 0 even with findings (default: exit 1 on medium/high, for CI) |
+
+## Fixing the most common finding (TypeScript SDK)
+
+`registerTool()` turns a raw Zod shape into `z.object()`, which **silently strips unknown keys**. Pass a strict object instead:
+
+```ts
+// Before: misspelled arguments are silently dropped
+server.registerTool('search', { inputSchema: { query: z.string() } }, handler);
+
+// After: misspelled arguments are rejected with an error the agent can act on
+server.registerTool('search', { inputSchema: z.strictObject({ query: z.string() }) }, handler);
+```
+
+This is verified in [`test/sdk-default.test.ts`](test/sdk-default.test.ts).
+
+## How it differs from other MCP testing tools
+
+- **Fuzzers** (e.g. mcp-server-fuzzer, wallfacer) look for crashes, protocol errors and security issues.
+- **Eval tools** (e.g. MCPJam, mcp-evals) run model-driven test scenarios.
+- **mcp-nearmiss** targets one failure: inputs that are *slightly* wrong and silently accepted. It runs without a model and fits in CI.
+
+## Development
+
+```bash
+npm install
+npm test             # unit + end-to-end tests
+npm run demo         # scan the buggy demo server
+npm run demo:strict  # scan the well-behaved demo server
+npm run demo:real    # scan the official MCP reference server
+```
+
+See [DECISIONS.md](DECISIONS.md) for design choices and what is deliberately out of scope.
+
+## License
+
+MIT

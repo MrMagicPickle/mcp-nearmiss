@@ -1,0 +1,47 @@
+{
+  "name": "mcp-nearmiss",
+  "version": "0.1.0",
+  "description": "Find where your MCP server silently accepts the near-miss inputs AI agents send, and turns them into confident wrong answers.",
+  "type": "module",
+  "bin": {
+    "mcp-nearmiss": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "scan": "tsx src/cli.ts --no-fail",
+    "demo": "tsx src/cli.ts --no-fail -- node --import tsx examples/demo-server.ts",
+    "demo:strict": "tsx src/cli.ts --no-fail -- node --import tsx examples/demo-server.ts --strict",
+    "demo:real": "tsx src/cli.ts --no-fail -- npx -y @modelcontextprotocol/server-everything"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "testing",
+    "ai-agents",
+    "llm",
+    "validation"
+  ],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/MrMagicPickle/mcp-nearmiss.git" },
+  "homepage": "https://github.com/MrMagicPickle/mcp-nearmiss#readme",
+  "bugs": { "url": "https://github.com/MrMagicPickle/mcp-nearmiss/issues" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

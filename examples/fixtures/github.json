@@ -1,0 +1,20 @@
+{
+  "get_commit": { "owner": "github", "repo": "github-mcp-server", "sha": "main" },
+  "get_file_contents": { "owner": "github", "repo": "github-mcp-server", "path": "README.md" },
+  "get_label": { "owner": "github", "repo": "github-mcp-server", "name": "bug" },
+  "get_latest_release": { "owner": "github", "repo": "github-mcp-server" },
+  "issue_read": { "method": "get", "owner": "github", "repo": "github-mcp-server", "issue_number": 3759 },
+  "list_branches": { "owner": "github", "repo": "github-mcp-server" },
+  "list_commits": { "owner": "github", "repo": "github-mcp-server" },
+  "list_issue_types": { "owner": "github" },
+  "list_issues": { "owner": "github", "repo": "github-mcp-server" },
+  "list_pull_requests": { "owner": "github", "repo": "github-mcp-server" },
+  "list_releases": { "owner": "github", "repo": "github-mcp-server" },
+  "list_tags": { "owner": "github", "repo": "github-mcp-server" },
+  "pull_request_read": { "method": "get", "owner": "github", "repo": "github-mcp-server", "pullNumber": 3630 },
+  "search_commits": { "query": "repo:github/github-mcp-server fix" },
+  "search_issues": { "query": "repo:github/github-mcp-server is:issue pagination" },
+  "search_pull_requests": { "query": "repo:github/github-mcp-server pagination" },
+  "search_repositories": { "query": "model context protocol server" },
+  "search_users": { "query": "octocat" }
+}
