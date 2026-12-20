@@ -1,0 +1,14 @@
+{
+  "name": "mcp-nearmiss",
+  "description": "mcp-nearmiss: test MCP servers for silent wrong answers.",
+  "owner": { "name": "MrMagicPickle", "url": "https://github.com/MrMagicPickle" },
+  "plugins": [
+    {
+      "name": "mcp-nearmiss",
+      "source": "./",
+      "description": "Skill + scan_mcp_server tool: check MCP servers for near-miss inputs they silently accept and answer wrongly.",
+      "category": "development",
+      "tags": ["mcp", "testing", "validation"]
+    }
+  ]
+}

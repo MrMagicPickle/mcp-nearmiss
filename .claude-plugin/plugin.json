@@ -1,0 +1,16 @@
+{
+  "name": "mcp-nearmiss",
+  "version": "0.2.0",
+  "description": "Test MCP servers for silent wrong answers: a skill that tells your AI when and how to check, plus a scan_mcp_server tool it can call.",
+  "author": { "name": "MrMagicPickle", "url": "https://github.com/MrMagicPickle" },
+  "homepage": "https://github.com/MrMagicPickle/mcp-nearmiss",
+  "repository": "https://github.com/MrMagicPickle/mcp-nearmiss",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-server", "testing", "validation", "ai-agents"],
+  "mcpServers": {
+    "nearmiss": {
+      "command": "npx",
+      "args": ["-y", "mcp-nearmiss@latest", "serve"]
+    }
+  }
+}

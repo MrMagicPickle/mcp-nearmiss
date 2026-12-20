@@ -2,6 +2,19 @@
 
 A log of product and technical choices, and what was deliberately cut. Newest first.
 
+## 2026-12-20: 0.2.0, AI tool mode and Agent Skill
+
+**Why:** AI assistants rarely discover new packages on their own (see `../07-ai-discoverability-plan.md`). The direct route is into the AI's workflow: a skill tells it *when* and *how* to check, and a tool lets it *do* the check.
+
+**Decisions:**
+
+1. **`mcp-nearmiss serve`** (called "AI tool mode" in docs, because "server" sounds like hosting) offers one tool, `scan_mcp_server`, over stdio. It runs on the user's machine and needs no hosting.
+2. **Local scans are off by default** (`--allow-local` to enable). A local scan starts a program, and an AI app shouldn't be able to start arbitrary programs without the user opting in. Remote URL scans are always allowed. Write tools are never called from AI tool mode.
+3. **It eats its own dog food.** The tool's input is `z.strictObject`, so misspelled arguments get a clear error. A test checks that `serve` passes its own scan.
+4. **The plugin lives at the repo root** (`.claude-plugin/plugin.json` + `marketplace.json`, `skills/mcp-nearmiss/SKILL.md`). The MCP server is declared inline in `plugin.json` rather than in a root `.mcp.json`, so contributors opening the repo aren't prompted to enable it. The plugin doesn't pass `--allow-local`; local scans go through the CLI via the skill.
+5. **The skill uses the open [Agent Skills](https://agentskills.io/specification) format** (name, description, license, compatibility), validated against the spec rules.
+6. **Text output only, no `outputSchema`.** The research found `outputSchema` / structured-only results break some clients (Claude Desktop, Cursor).
+
 ## 2026-12-20: first scan of GitHub's hosted MCP server exposed false positives
 
 **What happened:** scanning [GitHub's hosted MCP server](https://github.com/github/github-mcp-server) (read-only, 28 tools) produced 10 medium "bounds not enforced … came back as an empty answer" findings, and all were wrong. The "empty answer" detector matched phrases like "no … found" *inside* issue and PR bodies in long JSON responses. Also, GitHub treats `page: 0` as page 1, which is tolerant clamping and not harm.

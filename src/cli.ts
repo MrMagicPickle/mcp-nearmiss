@@ -4,12 +4,20 @@ import { parseArgs } from 'node:util';
 import { connect, describeTarget, type Target } from './connect.js';
 import { formatMarkdown, formatText } from './report.js';
 import { runChecks } from './run.js';
+import { serve } from './serve.js';
+import { VERSION } from './version.js';
 
-const HELP = `mcp-nearmiss: find where an MCP server silently accepts the near-miss inputs AI agents send.
+const HELP = `mcp-nearmiss ${VERSION}: find where an MCP server silently accepts the near-miss inputs AI agents send.
 
 Usage:
   mcp-nearmiss [options] -- <command> [args...]     local server (stdio)
   mcp-nearmiss [options] --url <https://.../mcp>     remote server (Streamable HTTP)
+  mcp-nearmiss serve [--allow-local]                 AI tool mode: offer a scan_mcp_server tool to your AI app
+
+AI tool mode runs on your computer (no hosting). Add it to your AI app, e.g.:
+  claude mcp add nearmiss -- npx -y mcp-nearmiss serve
+Remote URLs can always be scanned. --allow-local also lets the AI scan local servers,
+which means starting a program you or it name, so only enable it if you are comfortable with that.
 
 Options:
   --url <url>           Remote MCP server URL
@@ -29,6 +37,18 @@ Examples:
 `;
 
 async function main(): Promise<number> {
+  const argv = process.argv.slice(2);
+  if (argv[0] === 'serve') {
+    const extra = argv.slice(1).filter((a) => a !== '--allow-local');
+    if (extra.length) throw new Error(`Unknown option for serve: ${extra.join(' ')}. Only --allow-local is supported.`);
+    await serve({ allowLocal: argv.includes('--allow-local') });
+    return -1; // keep running: the AI app talks to us over stdio until it closes the connection
+  }
+  if (argv[0] === '--version' || argv[0] === '-v') {
+    process.stdout.write(`${VERSION}\n`);
+    return 0;
+  }
+
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -89,7 +109,9 @@ function pairs(items: string[] | undefined, sep: string): Record<string, string>
 }
 
 main().then(
-  (code) => process.exit(code),
+  (code) => {
+    if (code >= 0) process.exit(code); // -1: serve mode keeps the process alive
+  },
   (err) => {
     process.stderr.write(`mcp-nearmiss: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(2);

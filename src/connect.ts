@@ -3,6 +3,7 @@ import { getDefaultEnvironment, StdioClientTransport } from '@modelcontextprotoc
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { CallToolResultSchema, ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
+import { VERSION } from './version.js';
 import type { CallFn, CallOutcome, ToolInfo } from './types.js';
 
 export interface Target {
@@ -56,7 +57,7 @@ export async function connect(target: Target, timeoutMs = 15_000): Promise<Conne
 
 /** Connect over any MCP transport (also used by tests with an in-memory transport). */
 export async function connectTransport(transport: Transport, timeoutMs = 15_000): Promise<Connection> {
-  const client = new Client({ name: 'mcp-nearmiss', version: '0.1.1' });
+  const client = new Client({ name: 'mcp-nearmiss', version: VERSION });
   await client.connect(transport);
 
   const tools: ToolInfo[] = [];

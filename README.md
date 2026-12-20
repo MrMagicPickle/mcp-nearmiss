@@ -61,6 +61,36 @@ Add one step after your build. It exits with code 1 when it finds medium or high
   run: npx -y mcp-nearmiss -- node dist/server.js
 ```
 
+## Let your AI assistant run it
+
+Two ways, and both run on your own computer with nothing to host.
+
+### Claude Code plugin (skill + tool)
+
+```
+/plugin marketplace add MrMagicPickle/mcp-nearmiss
+/plugin install mcp-nearmiss@mcp-nearmiss
+```
+
+This installs:
+
+- **A skill** ([`skills/mcp-nearmiss/SKILL.md`](skills/mcp-nearmiss/SKILL.md)): instructions that tell your AI to check an MCP server after building or changing it, and how to fix each kind of finding.
+- **A `scan_mcp_server` tool** your AI can call to run the scan itself.
+
+The skill follows the open [Agent Skills](https://agentskills.io/specification) format, so other assistants that support skills can use the same folder.
+
+### AI tool mode (any MCP-capable AI app)
+
+`mcp-nearmiss serve` offers a `scan_mcp_server` tool to your AI app. Add it once, for example in Claude Code:
+
+```bash
+claude mcp add nearmiss -- npx -y mcp-nearmiss serve
+```
+
+Then ask: *"scan https://my-server.example.com/mcp for silent wrong answers."*
+
+Remote URLs can always be scanned. Scanning a **local** server means starting a program, so it is off unless you add `--allow-local` (`... mcp-nearmiss serve --allow-local`). Enable it only if you're comfortable with your AI starting the server command it names. Write tools are never called in AI tool mode.
+
 ## What it checks
 
 | Check | Sends | Flags when | Severity |
