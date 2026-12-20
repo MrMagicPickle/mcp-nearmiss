@@ -1,5 +1,7 @@
 # mcp-nearmiss
 
+[![npm](https://img.shields.io/npm/v/mcp-nearmiss)](https://www.npmjs.com/package/mcp-nearmiss) [![CI](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml/badge.svg)](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Find where your MCP server silently accepts the near-miss inputs AI agents send, and turns them into confident wrong answers.**
 
 AI agents often call tools with *almost* right arguments: `"Open"` instead of `"open"`, `per_page` instead of `perPage`, `page: 0`. A good server answers with a clear error, and the agent retries. A server that silently accepts the input answers "OK" or "no results", and the agent tells the user something false.

@@ -14,6 +14,7 @@
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "scan": "tsx src/cli.ts --no-fail",
     "demo": "tsx src/cli.ts --no-fail -- node --import tsx examples/demo-server.ts",
     "demo:strict": "tsx src/cli.ts --no-fail -- node --import tsx examples/demo-server.ts --strict",
