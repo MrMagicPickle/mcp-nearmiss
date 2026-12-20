@@ -61,6 +61,16 @@ describe('Anthropic directory plugin (claude-directory/)', () => {
     expect(read('claude-directory/.claude-plugin/icon.png').equals(read('.claude-plugin/icon.png'))).toBe(true);
     expect(read('claude-directory/LICENSE').equals(read('LICENSE'))).toBe(true);
   });
+  it('pins every launch command in the skill to this exact version, without -y', () => {
+    const skill = read('skills/mcp-nearmiss/SKILL.md').toString('utf8');
+    const pkg = JSON.parse(read('package.json').toString('utf8'));
+    const launches = skill.match(/npx [^\n]*mcp-nearmiss[^\n]*/g) ?? [];
+    expect(launches.length).toBeGreaterThan(0);
+    for (const line of launches) {
+      expect(line).toContain(`mcp-nearmiss@${pkg.version}`);
+      expect(line).not.toMatch(/ -y /);
+    }
+  });
   it('contains no MCP server and matches the package version', () => {
     const plugin = JSON.parse(read('claude-directory/.claude-plugin/plugin.json').toString('utf8'));
     const pkg = JSON.parse(read('package.json').toString('utf8'));

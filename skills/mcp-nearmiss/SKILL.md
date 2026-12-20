@@ -17,19 +17,23 @@ AI agents often send *almost* right arguments: `"Open"` for `"open"`, `"pipeline
 
 Only scan servers the user owns or has asked you to check.
 
+## Ask before the first run
+
+mcp-nearmiss is an open-source npm package ([source](https://github.com/MrMagicPickle/mcp-nearmiss), [npm](https://www.npmjs.com/package/mcp-nearmiss)). Running it downloads that exact version from npm. The first time in a session, tell the user what you are about to run and against which server, and wait for their OK. It only calls the target server's read-only tools and sends nothing anywhere else.
+
 ## How to run it
 
 Local server (stdio): put the command that starts the server after `--`.
 
 ```bash
-npx -y mcp-nearmiss -- node dist/index.js
-npx -y mcp-nearmiss -- uv run server.py
+npx mcp-nearmiss@0.2.2 -- node dist/index.js
+npx mcp-nearmiss@0.2.2 -- uv run server.py
 ```
 
 Remote server (Streamable HTTP):
 
 ```bash
-npx -y mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer YOUR_TOKEN"
+npx mcp-nearmiss@0.2.2 --url https://example.com/mcp --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
 If tools need real IDs to return data (a repo, a ticket, a user), write a fixtures file with one valid call per tool and pass `--fixtures fixtures.json`:
