@@ -23,6 +23,13 @@ export interface Connection {
 
 /** Text that is plainly an error even though isError was not set. */
 const SOFT_ERROR = /^\s*(error\b|invalid\b|failed\b|exception\b|unknown (parameter|argument|field|property))/i;
+/** An error line inside a short reply, e.g. Hugging Face's "# repo\n\n- Error: Could not find …". */
+const SOFT_ERROR_LINE = /^\s*(?:[-*>#]+\s*)?(?:\*\*)?(error|failed|invalid)(?:\*\*)?\s*:/im;
+
+/** Exported for tests. */
+export function isSoftError(text: string): boolean {
+  return SOFT_ERROR.test(text) || (text.length <= 600 && SOFT_ERROR_LINE.test(text));
+}
 
 export function describeTarget(t: Target): string {
   return t.url ?? [t.command, ...(t.args ?? [])].join(' ');
@@ -49,7 +56,7 @@ export async function connect(target: Target, timeoutMs = 15_000): Promise<Conne
 
 /** Connect over any MCP transport (also used by tests with an in-memory transport). */
 export async function connectTransport(transport: Transport, timeoutMs = 15_000): Promise<Connection> {
-  const client = new Client({ name: 'mcp-nearmiss', version: '0.1.0' });
+  const client = new Client({ name: 'mcp-nearmiss', version: '0.1.1' });
   await client.connect(transport);
 
   const tools: ToolInfo[] = [];
@@ -71,7 +78,7 @@ export async function connectTransport(transport: Transport, timeoutMs = 15_000)
       );
       const text = resultText(res);
       if (res.isError) return { kind: 'tool-error', text };
-      if (SOFT_ERROR.test(text)) return { kind: 'soft-error', text };
+      if (isSoftError(text)) return { kind: 'soft-error', text };
       return { kind: 'ok', text };
     } catch (e) {
       const text = e instanceof Error ? e.message : String(e);

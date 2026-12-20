@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { isSoftError } from '../src/connect.js';
 import { looksEmpty } from '../src/probes.js';
+
+describe('isSoftError', () => {
+  it('recognizes errors returned as plain text', () => {
+    expect(isSoftError('Error: repo not found')).toBe(true);
+    expect(isSoftError("# test\n\n- Error: Could not find repo 'test' as model, dataset, or space.")).toBe(true);
+    expect(isSoftError('**Error:** invalid id')).toBe(true);
+  });
+  it('does not treat long content that mentions errors as an error', () => {
+    const doc = `# Handling errors in Azure Functions\n\n${'Retry policies explained. '.repeat(40)}\n- Error: shown when the trigger fails`;
+    expect(isSoftError(doc)).toBe(false);
+    expect(isSoftError('Here are 3 results about error handling')).toBe(false);
+  });
+});
 import { buildBaseline, caseVariant, misspell, readOnlyStatus, sampleValue } from '../src/schema.js';
 
 describe('looksEmpty', () => {

@@ -2,11 +2,15 @@
 
 [![npm](https://img.shields.io/npm/v/mcp-nearmiss)](https://www.npmjs.com/package/mcp-nearmiss) [![CI](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml/badge.svg)](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Find where your MCP server silently accepts the near-miss inputs AI agents send, and turns them into confident wrong answers.**
+**Test your MCP server for silent wrong answers.** One command, nothing to install, no AI calls, read-only by default:
 
-AI agents often call tools with *almost* right arguments: `"Open"` instead of `"open"`, `per_page` instead of `perPage`, `page: 0`. A good server answers with a clear error, and the agent retries. A server that silently accepts the input answers "OK" or "no results", and the agent tells the user something false.
+```bash
+npx mcp-nearmiss --url https://your-server.example.com/mcp
+```
 
-This happens in real, widely used servers:
+AI agents often call tools with *almost* right arguments: `"Open"` instead of `"open"`, `"pipelines"` instead of `"acme/pipelines"`, `per_page` instead of `perPage`. A good server answers with a clear error, and the agent retries. A server that silently accepts the input answers "OK" or "no results", and the agent tells your user something false.
+
+**This is common.** In December 2026 we scanned 16 official MCP servers from well-known companies and the MCP project itself. **6 of them silently changed their answer for at least one near-miss input**, including searches that returned zero results instead of an error. Every finding was re-checked by hand. Publicly reported examples:
 
 | Server | What happens | Report |
 | --- | --- | --- |
@@ -31,18 +35,30 @@ npx mcp-nearmiss --url https://example.com/mcp --header "Authorization: Bearer $
 npx mcp-nearmiss --url https://mcp.context7.com/mcp --fixtures examples/fixtures/context7.json
 ```
 
-Example output, from the bundled demo server:
+Example output (from the bundled demo server, which reproduces the Kubeflow bug above):
 
 ```
-[HIGH] list_tickets: `status="Open"` silently returns a different answer than `"open"`
-       Both calls "succeeded", but the results differ. An agent that capitalizes differently
-       gets a wrong answer (often "nothing found") with no error to warn it.
-       Repro: {"status":"Open"}
-       Server said: No tickets found.
-       Fix: Either normalize case before matching, or reject values that are not exactly in the enum.
+[HIGH] search_issues: `repo="Acme/pipelines"` silently returns nothing, while `"acme/pipelines"` returns results
+       Near-miss forms of a working value ("Acme/pipelines", "ACME/PIPELINES", "pipelines") all "succeeded"
+       with an empty answer. These values fit the schema, so even a strict-mode agent can send them.
+       Repro: {"query":"","repo":"Acme/pipelines","state":"open"}
+       Server said: No issues found for your query.
+       Fix: Normalize the value (case, short vs full form) before matching, or reject unrecognized values
+            with an error that shows the expected format.
 
-[MED ] list_commits: `perPage` bounds are advertised but not enforced
-       The schema limits `perPage` to >= 1 and <= 100, but 0 and 101 were accepted.
+[HIGH] list_commits: Misspelled `pages` is silently dropped, so the `page` option never applies
+       With `page: 2` the answer changes. With the near-miss `pages: 2` the server returns the default
+       answer as if nothing was sent, and no error.
+       Fix: Reject unknown keys ... TypeScript SDK: pass `z.strictObject({...})` as `inputSchema`.
+```
+
+### Run it in CI
+
+Add one step after your build. It exits with code 1 when it finds medium or high issues:
+
+```yaml
+- name: Check for silent wrong answers
+  run: npx -y mcp-nearmiss -- node dist/server.js
 ```
 
 ## What it checks

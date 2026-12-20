@@ -1,7 +1,7 @@
 {
   "name": "mcp-nearmiss",
-  "version": "0.1.0",
-  "description": "Find where your MCP server silently accepts the near-miss inputs AI agents send, and turns them into confident wrong answers.",
+  "version": "0.1.1",
+  "description": "Test your MCP server for silent wrong answers: finds near-miss inputs AI agents send (wrong case, short names, misspelled options) that your server accepts without error. One npx command, no AI calls.",
   "type": "module",
   "bin": {
     "mcp-nearmiss": "dist/cli.js"
@@ -24,6 +24,16 @@
     "node": ">=20"
   },
   "keywords": [
+    "mcp-server",
+    "mcp-testing",
+    "mcp-test",
+    "test-mcp-server",
+    "tool-calling",
+    "function-calling",
+    "agent-reliability",
+    "zod",
+    "json-schema",
+    "cli",
     "mcp",
     "model-context-protocol",
     "testing",
