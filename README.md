@@ -10,7 +10,7 @@ npx mcp-nearmiss --url https://your-server.example.com/mcp
 
 AI agents often call tools with *almost* right arguments: `"Open"` instead of `"open"`, `"pipelines"` instead of `"acme/pipelines"`, `per_page` instead of `perPage`. A good server answers with a clear error, and the agent retries. A server that silently accepts the input answers "OK" or "no results", and the agent tells your user something false.
 
-**This is common.** In December 2026 we scanned 16 official MCP servers from well-known companies and the MCP project itself. **6 of them silently changed their answer for at least one near-miss input**, including searches that returned zero results instead of an error. Every finding was re-checked by hand. Publicly reported examples:
+**This is common.** In December 2026 we scanned 16 official MCP servers from well-known companies and the MCP project itself. **5 of them silently changed their answer for at least one near-miss input**, including searches that returned zero results instead of an error. Every finding was re-checked by hand. Publicly reported examples:
 
 | Server | What happens | Report |
 | --- | --- | --- |
