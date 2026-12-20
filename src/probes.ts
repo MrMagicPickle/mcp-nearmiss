@@ -27,7 +27,7 @@ const PROTOCOL_ERROR_RESPONSE = /MCP error -3260[23]\b/;
 /** Parameter names that usually act as filters with a fixed set of valid values. */
 const FILTER_NAME = /^(state|status|type|kind|sort|order|direction|category|level|severity|priority|visibility|role|scope|mode|stage|phase|environment|env)$|(_state|_status|_type|State|Status|Type)$/;
 /** Parameters that carry free text or opaque tokens, where case/short-form variants mean nothing. */
-const FREE_TEXT_NAME = /^(q|query|search|text|body|title|message|content|prompt|description|comment|path|sha|ref|after|before|cursor|since|until|url|uri|code|files?)$|(query|text|body|content|token|cursor|id)$/i;
+const FREE_TEXT_NAME = /^(q|query|search|text|body|title|message|content|prompt|description|comment|path|sha|ref|after|before|cursor|since|until|url|uri|code|files?)$|(query|text|body|content|token|cursor|id|path|dir|file|url|uri)$/i;
 const DOCUMENTED_VALUES = /one of|e\.g\.|for example|allowed|possible values|valid values|either|must be|["'`]|\||\bor\b/i;
 
 export const UNKNOWN_PARAM_FIX =
