@@ -54,7 +54,7 @@ Each finding has a severity, the exact arguments that reproduce it, what the ser
 
 | Finding | Fix |
 | --- | --- |
-| `unknown-param` (misspelled option silently dropped) | Reject unknown argument names with an error that names them. **TypeScript SDK (v1 and v2):** pass `z.strictObject({...})` as `inputSchema`, not a raw shape or `z.object`, which both strip unknown keys. **Python / Pydantic:** `model_config = ConfigDict(extra="forbid")`. |
+| `unknown-param` (misspelled option silently dropped) | Reject unknown argument names with an error that names them. **TypeScript SDK (v1 and v2):** pass `z.strictObject({...})` as `inputSchema`, not a raw shape or `z.object`, which both strip unknown keys. **Python SDK (`MCPServer` / FastMCP):** there is no strict switch (argument models ignore extra keys), so in the tool, compare the raw arguments (`ctx.request_context.params`) to the names you expect and raise `ToolError` naming the unknown ones, or do it for every tool in a [middleware](https://py.sdk.modelcontextprotocol.io/advanced/middleware/) ([maintainer guidance](https://github.com/modelcontextprotocol/python-sdk/issues/3067)). Your own Pydantic models: `ConfigDict(extra="forbid")`. |
 | `format-variant`, `case-variant` | Normalize the value (case, short vs full form) before matching, or reject unrecognized values with an error showing the expected format. Prefer an `enum` or `pattern` in the schema so agents get it right first time. |
 | `invalid-enum` | Validate against the enum and return an error listing the allowed values. |
 | `out-of-range`, `wrong-type` | Enforce the declared bounds and types, and say what is allowed in the error. |
