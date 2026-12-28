@@ -1,6 +1,6 @@
 # mcp-nearmiss
 
-[![npm](https://img.shields.io/npm/v/mcp-nearmiss)](https://www.npmjs.com/package/mcp-nearmiss) [![CI](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml/badge.svg)](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/mcp-nearmiss)](https://www.npmjs.com/package/mcp-nearmiss) [![CI](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml/badge.svg)](https://github.com/MrMagicPickle/mcp-nearmiss/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![M8ven Score](https://m8ven.ai/badge/mcp/mrmagicpickle-mcp-nearmiss-26a67m?v=63e90d271e9369b21210a4a0e88b3ebf)](https://m8ven.ai/mcp/mrmagicpickle-mcp-nearmiss-26a67m?s=readme)
 
 **Test your MCP server for silent wrong answers.** One command, nothing to install, no AI calls, read-only by default:
 
